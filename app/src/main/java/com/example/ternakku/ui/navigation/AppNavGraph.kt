@@ -37,6 +37,29 @@ fun AppNavGraph(viewModel: TernakViewModel) {
                 }
             )
         }
+        composable(
+            route = "detail/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStack ->
+            val id = backStack.arguments?.getInt("id") ?: 0
+            DetailHewanScreen(
+                hewanId = id,
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() },
+                onEditClick = { editId -> navController.navigate("form/$editId") }
+            )
+        }
+        composable(
+            route = "form/{id}",
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { backStack ->
+            val rawId = backStack.arguments?.getInt("id") ?: -1
+            FormHewanScreen(
+                hewanId = if (rawId == -1) null else rawId,
+                viewModel = viewModel,
+                onBack = { navController.popBackStack() }
+            )
+        }
 
     }
 }
