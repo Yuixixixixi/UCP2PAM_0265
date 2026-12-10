@@ -282,3 +282,105 @@ fun DetailHewanScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormHewanScreen(
+    hewanId: Int?,
+    viewModel: TernakViewModel,
+    onBack: () -> Unit
+) {
+    val existing = if (hewanId != null) viewModel.selectedHewan else null
+
+    var nama by remember(existing) { mutableStateOf(existing?.nama ?: "") }
+    var jenis by remember(existing) { mutableStateOf(existing?.jenis ?: "") }
+    var tanggalLahir by remember(existing) { mutableStateOf(existing?.tanggalLahir ?: "") }
+    var harga by remember(existing) { mutableStateOf(existing?.harga?.toString() ?: "") }
+    var status by remember(existing) { mutableStateOf(existing?.status ?: "tersedia") }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(if (hewanId == null) "Tambah Ternak" else "Edit Ternak") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedTextField(
+                value = nama,
+                onValueChange = { nama = it },
+                label = { Text("Nama Hewan *") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = jenis,
+                onValueChange = { jenis = it },
+                label = { Text("Jenis Hewan (misal: Sapi, Kambing) *") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = tanggalLahir,
+                onValueChange = { tanggalLahir = it },
+                label = { Text("Tanggal Lahir (YYYY-MM-DD, opsional)") },
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = harga,
+                onValueChange = { harga = it.filter { ch -> ch.isDigit() } },
+                label = { Text("Harga (Rp) *") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Text("Status Ketersediaan:", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FilterChip(
+                    selected = status == "tersedia",
+                    onClick = { status = "tersedia" },
+                    label = { Text("Tersedia") }
+                )
+                FilterChip(
+                    selected = status == "terjual",
+                    onClick = { status = "terjual" },
+                    label = { Text("Terjual") }
+                )
+            }
+
+            viewModel.errorMessage?.let {
+                Text(it, color = MaterialTheme.colorScheme.error)
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = {
+                    val req = HewanRequest(
+                        nama = nama.trim(),
+                        jenis = jenis.trim(),
+                        tanggalLahir = tanggalLahir.trim().ifEmpty { null },
+                        harga = harga.toIntOrNull() ?: 0,
+                        status = status
+                    )
+                    if (hewanId == null) {
+                        viewModel.createHewan(req, onBack)
+                    } else {
+                        viewModel.updateHewan(hewanId, req, onBack)
+                    }
+                },
+                enabled = nama.isNotBlank() && jenis.isNotBlank() && harga.isNotBlank() && !viewModel.isLoading,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (hewanId == null) "Simpan Data" else "Update Data")
+            }
+        }
+    }
+}
