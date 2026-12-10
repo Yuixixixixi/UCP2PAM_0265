@@ -3,45 +3,27 @@ package com.example.ternakku
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ternakku.data.local.TokenManager
+import com.example.ternakku.data.remote.RetrofitClient
+import com.example.ternakku.data.repository.TernakRepository
+import com.example.ternakku.ui.navigation.AppNavGraph
 import com.example.ternakku.ui.theme.TernakKUTheme
+import com.example.ternakku.ui.viewmodel.TernakViewModel
+import com.example.ternakku.ui.viewmodel.TernakViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        val tokenManager = TokenManager(applicationContext)
+        val apiService = RetrofitClient.create(tokenManager)
+        val repository = TernakRepository(apiService, tokenManager)
+
         setContent {
             TernakKUTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                val vm: TernakViewModel = viewModel(factory = TernakViewModelFactory(repository))
+                AppNavGraph(viewModel = vm)
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TernakKUTheme {
-        Greeting("Android")
     }
 }
