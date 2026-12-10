@@ -178,3 +178,31 @@ fun KatalogScreen(
     }
 }
 
+@Composable
+fun HewanCard(hewan: Hewan, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(hewan.nama, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Jenis: ${hewan.jenis}", style = MaterialTheme.typography.bodyMedium)
+                Text("Harga: Rp ${hewan.harga}", style = MaterialTheme.typography.bodyMedium)
+            }
+            AssistChip(
+                onClick = onClick,
+                label = { Text(hewan.status.uppercase()) }
+            )
+        }
+    }
+}
+
