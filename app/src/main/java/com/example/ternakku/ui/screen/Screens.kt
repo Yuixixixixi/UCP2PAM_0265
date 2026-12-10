@@ -206,3 +206,79 @@ fun HewanCard(hewan: Hewan, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailHewanScreen(
+    hewanId: Int,
+    viewModel: TernakViewModel,
+    onBack: () -> Unit,
+    onEditClick: (Int) -> Unit
+) {
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(hewanId) {
+        viewModel.loadHewanDetail(hewanId)
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Hapus Data Ternak") },
+            text = { Text("Yakin ingin menghapus data hewan ini secara permanen?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    viewModel.deleteHewan(hewanId, onBack)
+                }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) { Text("Batal") }
+            }
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Detail Ternak") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { onEditClick(hewanId) }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit")
+                    }
+                    IconButton(onClick = { showDeleteDialog = true }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Hapus")
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        val hewan = viewModel.selectedHewan
+        if (viewModel.isLoading || hewan == null) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(hewan.nama, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                HorizontalDivider()
+                Text("ID Katalog: ${hewan.id}")
+                Text("Jenis Hewan: ${hewan.jenis}")
+                Text("Tanggal Lahir: ${hewan.tanggalLahir ?: "-"}")
+                Text("Harga: Rp ${hewan.harga}")
+                Text("Status: ${hewan.status}")
+            }
+        }
+    }
+}
+
