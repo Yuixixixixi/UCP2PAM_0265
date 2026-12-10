@@ -114,3 +114,67 @@ fun AuthScreen(viewModel: TernakViewModel, onLoginSuccess: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KatalogScreen(
+    viewModel: TernakViewModel,
+    onAddClick: () -> Unit,
+    onItemClick: (Int) -> Unit,
+    onLogout: () -> Unit
+) {
+    LaunchedEffect(Unit) {
+        viewModel.loadAllHewan()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Katalog TernakKU") },
+                actions = {
+                    TextButton(onClick = { viewModel.logout(onLogout) }) {
+                        Text("Logout", color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddClick) {
+                Icon(Icons.Default.Add, contentDescription = "Tambah Ternak")
+            }
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp)
+        ) {
+            OutlinedTextField(
+                value = viewModel.searchQuery,
+                onValueChange = { viewModel.onSearchQueryChange(it) },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Cari nama atau jenis hewan...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                singleLine = true
+            )
+            Spacer(Modifier.height(12.dp))
+
+            if (viewModel.isLoading) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (viewModel.filteredHewanList.isEmpty()) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("Belum ada data ternak")
+                }
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(viewModel.filteredHewanList) { hewan ->
+                        HewanCard(hewan = hewan, onClick = { onItemClick(hewan.id) })
+                    }
+                }
+            }
+        }
+    }
+}
+
