@@ -1,0 +1,116 @@
+package com.example.ternakku.ui.screen
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.example.ternakku.data.model.Hewan
+import com.example.ternakku.data.model.HewanRequest
+import com.example.ternakku.ui.viewmodel.TernakViewModel
+
+@Composable
+fun AuthScreen(viewModel: TernakViewModel, onLoginSuccess: () -> Unit) {
+    var isRegisterMode by remember { mutableStateOf(false) }
+    var username by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = if (isRegisterMode) "Daftar Akun TernakKU" else "Login TernakKU",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(20.dp))
+
+        if (isRegisterMode) {
+            OutlinedTextField(
+                value = username,
+                onValueChange = { username = it },
+                label = { Text("Username") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+            Spacer(Modifier.height(12.dp))
+        }
+
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text("Email") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        )
+        Spacer(Modifier.height(12.dp))
+
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text("Password") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation()
+        )
+        Spacer(Modifier.height(16.dp))
+
+        viewModel.errorMessage?.let {
+            Text(text = it, color = MaterialTheme.colorScheme.error)
+            Spacer(Modifier.height(8.dp))
+        }
+        viewModel.infoMessage?.let {
+            Text(text = it, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+        }
+
+        Button(
+            onClick = {
+                if (isRegisterMode) {
+                    viewModel.register(username, email, password) { isRegisterMode = false }
+                } else {
+                    viewModel.login(email, password, onLoginSuccess)
+                }
+            },
+            enabled = !viewModel.isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            if (viewModel.isLoading) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            } else {
+                Text(if (isRegisterMode) "Daftar" else "Masuk")
+            }
+        }
+
+        TextButton(onClick = {
+            viewModel.clearMessages()
+            isRegisterMode = !isRegisterMode
+        }) {
+            Text(
+                if (isRegisterMode) "Sudah punya akun? Login di sini"
+                else "Belum punya akun? Daftar sekarang"
+            )
+        }
+    }
+}
+
